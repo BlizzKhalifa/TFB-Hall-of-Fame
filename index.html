@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TFB Keeper League — Online Hall of Fame</title>
+<meta name="claude:search" content="Hall of fame for a five-owner all-play fantasy football league, 2016 to 2026. Season pages with team names by year, week-by-week points and all-play wins, and separate Danshe, Onion and Reek bowl results. Owner histories and a 17-record book. Dark navy theme.">
+<style>
+    :root {
+      --bg-base: #091326;
+      --bg-surface: #0f1d38;
+      --bg-card: #142647;
+      --bg-hover: #1b325c;
+      --border: #25406e;
+      --text-main: #e6eef8;
+      --text-muted: #93a9c9;
+      --accent-green: #10b981;
+      --accent-green-soft: rgba(16, 185, 129, 0.14);
+      --accent-blue: #38bdf8;
+      --accent-gold: #f59e0b;
+      --accent-gold-soft: rgba(245, 158, 11, 0.14);
+      --accent-amber: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top left, #12284d 0%, var(--bg-base) 55%);
+      color: var(--text-main);
+      background-color: #091326;
+      min-height: 100vh;
+    }
+    header {
+      background: rgba(11, 22, 45, 0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand .badge {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      background: var(--accent-green-soft);
+      color: var(--accent-green);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .brand p {
+      margin: 3px 0 0;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+    nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+    .nav-btn.active {
+      background: var(--accent-green-soft);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    .year-bar, .owner-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .pill-btn {
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+    .pill-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.6);
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-header h2, .card-header h3 {
+      margin: 0;
+      font-size: 1.08rem;
+    }
+    .muted { color: var(--text-muted); font-size: 0.86rem; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: 18px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: 16px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 9px 11px;
+      border-bottom: 1px solid rgba(37, 64, 110, 0.55);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background: #0d1c36;
+      color: #cbd5e1;
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .win-cell { color: #34d399; font-weight: 700; }
+    .gold-text { color: var(--accent-amber); font-weight: 700; }
+    .callout {
+      background: rgba(15, 38, 66, 0.85);
+      border-left: 4px solid var(--accent-blue);
+      border-radius: 8px;
+      padding: 13px 16px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: #dbeafe;
+    }
+    .callout.pending {
+      border-left-color: var(--accent-gold);
+      background: rgba(54, 41, 14, 0.45);
+      color: #fde68a;
+    }
+    .toggle-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .toggle-group button {
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      border: none;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .toggle-group button.active {
+      background: var(--accent-green);
+      color: #062118;
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: #0d1c36;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi .label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; }
+    .kpi .val { font-size: 1.25rem; font-weight: 800; margin-top: 4px; color: #f8fafc; }
+    .search-input {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      min-width: 240px;
+    }
+  
+    :root { color-scheme: dark; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+    html { scroll-padding-top: env(safe-area-inset-top, 0px); background: #091326; }
+    body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: rgba(11, 22, 45, 0.97); }
+    .bowl { background: #0d1c36; border: 1px solid var(--border); border-left: 5px solid var(--c); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+    .bowl-danshe { --c: var(--accent-gold); } .bowl-onion { --c: var(--accent-blue); } .bowl-reek { --c: #f43f5e; }
+    .bowl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .chip { background: var(--c); color: #07111f; font-weight: 800; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 3px 10px; border-radius: 999px; }
+    .rl { margin: 10px 0 6px; font-weight: 600; }
+    .bowl table { table-layout: fixed; min-width: 520px; }
+    .bowl th:first-child, .bowl td:first-child { width: 44%; white-space: normal; }
+    .bowl th:last-child, .bowl td:last-child { width: 24%; }
+    .bowl .table-wrap { margin-bottom: 4px; }
+    tr.won td { color: #34d399; font-weight: 700; } tr.tot td { background: #0d1c36; border-top: 2px solid var(--border); }
+    .note { margin-top: 10px; } button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 2px; }
+    @media (max-width: 520px) { .header-inner { padding: 12px 14px; } main { padding: 16px 12px 48px; } }
+</style>
+</head>
+<body>
+<header><div class="header-inner"><div class="brand"><h1>TFB Keeper League <span class="badge">Hall of Fame</span></h1><p>All-Play Archive (2016–2026) · Source: TFB Fantasy History</p></div><nav id="mainNav"><button class="nav-btn active" data-tab="seasons">Seasons</button><button class="nav-btn" data-tab="owners">Owners</button><button class="nav-btn" data-tab="records">Record Book (17)</button></nav></div></header>
+<main id="app"></main>
+<script>
+const DATA = {"seasons":[{"year":2026,"ow":"VLSJD","rows":[[272.56,364.32,231.44,347.92,257.18],[251.64,254.02,339.02,278.68,239.72],[249.3,283.58,268.66,286.02,270.5],[296.56,256.32,231.9,309.02,283.12],[301.68,304.48,329.68,286.3,285.78],[271.76,277.6,198,271.1,217.2],[267.62,257.3,288.02,287.38,292.32],[276.24,340.1,305.48,225,244.2],[281,228.96,284.28,269.32,247.36],[278.76,381.68,356,261.18,259.54],[250.56,235.18,289.36,303.1,254.26],[283.48,235.64,280.48,384.68,275.26],[276.44,256.56,269.4,250.04,277.42],[286.34,290.6,211.02,341.58,304.04],[326.96,291.32,307.26,232.42,309.26]],"tp":[4170.9,4257.66,4190,4333.74,4017.16],"tw":[31,29,31,34,25],"teams":["HMNIA6FFTEAIMTM6FASFD","Gay Jews?","The Slam’s Justice","Veed's Tikka Masala","The Blue Wizard of Canmore"],"po":null,"stand":[{"o":"J","wn":34,"pts":4333.74},{"o":"S","wn":31,"pts":4190},{"o":"V","wn":31,"pts":4170.9},{"o":"L","wn":29,"pts":4257.66},{"o":"D","wn":25,"pts":4017.16}],"pend":{"danshe":["Jake","Slam"],"bonus":[["Veed",6],["Lex",4],["DJ",0]]}},{"year":2025,"ow":"VLSJD","rows":[[252.3,236.56,200.96,327.72,258.24],[287.7,251.32,314.98,248.88,209.08],[296.9,203.5,209.6,276.66,308],[245.62,323.3,276.76,287.9,323.68],[325.36,253.98,319.16,332.6,320.96],[232.18,270.42,269.7,232.12,349.36],[198.16,340.54,279.96,318.38,309.44],[242.54,269.52,303.44,321.22,305.4],[276.88,299.42,208.44,265.88,275.34],[291.6,290.82,294.76,262.4,289.12],[265.02,237.8,173.16,298.82,255.44],[249.3,280.24,266.12,311.12,224.94],[306.02,232.7,242.86,287.76,281.4],[289.92,272.12,228.36,278.84,210.42],[258.34,268.96,352.12,357.74,282.9]],"tp":[4017.84,4031.2,3940.38,4408.04,4203.72],"tw":[30,27,23,39,31],"teams":["HMNIA6FFTEAIMTM6FASFD","Gay Jews?","The Slam’s Justice","Veed's Tikka Masala","The Blue Wizard of Canmore"],"po":{"bowls":[{"k":"danshe","title":"Danshe Final","sub":"Top two seeds, two-week total","rounds":[{"label":"Weeks 16 + 17","head":["Wk 16","Wk 17","Total"],"rows":[{"o":"J","c":["381.18","321.06","702.24"],"r":"Danshe champion","w":true},{"o":"D","c":["313.20","274.12","587.32"],"r":"Hand of the Queen","w":false}]}]},{"k":"reek","title":"Reek Bracket","sub":"Bottom three seeds, all-play bonus added both weeks","rounds":[{"label":"Week 16: three-way, highest total is safe","head":["Raw","Bonus","Total"],"rows":[{"o":"S","c":["318.02","+0","318.02"],"r":"Safe (Onion Knight)","w":true},{"o":"V","c":["252.48","+7","259.48"],"r":"Plays week 17","w":false},{"o":"L","c":["220.92","+4","224.92"],"r":"Plays week 17","w":false}]},{"label":"Week 17: last two, loser finishes last","head":["Raw","Bonus","Total"],"rows":[{"o":"V","c":["259.78","+7","266.78"],"r":"Vice Reek","w":true},{"o":"L","c":["223.08","+4","227.08"],"r":"REEEEEEEEK","w":false}]}]}],"fin":["J","D","S","V","L"]},"stand":[{"o":"J","wn":39,"pts":4408.04},{"o":"D","wn":31,"pts":4203.72},{"o":"V","wn":30,"pts":4017.84},{"o":"L","wn":27,"pts":4031.2},{"o":"S","wn":23,"pts":3940.38}]},{"year":2024,"ow":"VLSJD","rows":[[304.06,217.74,234.96,311.54,247.68],[261.88,314.68,233.4,263.12,275.36],[257.08,302.04,290.82,239.22,296.48],[273.9,287.92,374.22,250.66,206.24],[315,237.22,287.02,258.04,361.44],[274.36,286.14,280.74,260.48,256.5],[245.48,228.66,243.84,307.52,238.96],[317.04,269.6,291.3,281.7,299.48],[323.24,244.44,277.54,294.8,329.58],[280.26,236.06,157.62,274.94,300.42],[269.52,273.98,291.82,301.3,309.98],[295.8,243.34,277.18,318.52,193.72],[332.58,237.3,276.14,328.66,279.44],[271.12,267.54,272.76,407.6,310.12],[333.26,269.42,178.56,407.5,234.3]],"tp":[4354.58,3916.08,3967.92,4505.6,4139.7],"tw":[36,20,24,36,34],"teams":["Jake's Ball Golf","Gay Jews?","The Slam’s Justice","Grandma's Rim Job","Forever Red - The Story of Lex"],"po":{"bowls":[{"k":"danshe","title":"Danshe Final","sub":"Top two seeds, two-week total","rounds":[{"label":"Weeks 16 + 17","head":["Wk 16","Wk 17","Total"],"rows":[{"o":"V","c":["369.06","301.54","670.60"],"r":"Danshe champion","w":true},{"o":"J","c":["279.32","299.28","578.60"],"r":"Hand of the Queen","w":false}]}]},{"k":"reek","title":"Reek Bracket","sub":"Bottom three seeds, all-play bonus added both weeks","rounds":[{"label":"Week 16: three-way, highest total is safe","head":["Raw","Bonus","Total"],"rows":[{"o":"L","c":["339.34","+0","339.34"],"r":"Safe (Onion Knight)","w":true},{"o":"D","c":["312.26","+14","326.26"],"r":"Plays week 17","w":false},{"o":"S","c":["257.52","+4","261.52"],"r":"Plays week 17","w":false}]},{"label":"Week 17: last two, loser finishes last","head":["Raw","Bonus","Total"],"rows":[{"o":"D","c":["328.14","+14","342.14"],"r":"Vice Reek","w":true},{"o":"S","c":["273.72","+4","277.72"],"r":"REEEEEEEEK","w":false}]}]}],"fin":["V","J","L","D","S"]},"stand":[{"o":"J","wn":36,"pts":4505.6},{"o":"V","wn":36,"pts":4354.58},{"o":"D","wn":34,"pts":4139.7},{"o":"S","wn":24,"pts":3967.92},{"o":"L","wn":20,"pts":3916.08}]},{"year":2023,"ow":"VLSJD","rows":[[233.04,254.5,234.68,239.04,217.76],[304.12,282.28,264.22,334.48,259.58],[270.9,315.78,294.84,295.74,252.72],[289.78,265.48,249.22,308.54,222.52],[288.04,283.34,375.32,282.54,236.74],[296.4,255.94,245.32,238.64,249.9],[286.58,267.88,243.4,278.62,296.74],[253.58,301.28,255.54,317.06,334.86],[230.76,254.12,236.56,183.22,296.22],[316.94,265.26,250.62,265.84,300.9],[265.48,268.02,246.82,268.7,285.5],[350.38,270.82,246.66,295.34,261.16],[312.26,296.7,221.78,280.24,341.3],[245.92,310.16,235.98,325.02,265.94],[342.46,275.46,217.74,311.88,245.08]],"tp":[4286.64,4167.02,3818.7,4224.9,4066.92],"tw":[36,35,14,36,29],"teams":["Jake's Ball Golf","Gay Jews?","Slam’s Constant Milk","Grandma's Rim Job","Lex's Lonely Sexbox"],"po":{"bowls":[{"k":"danshe","title":"Danshe Final","sub":"Top two seeds, two-week total","rounds":[{"label":"Weeks 16 + 17","head":["Wk 16","Wk 17","Total"],"rows":[{"o":"J","c":["355.68","296.82","652.50"],"r":"Danshe champion","w":true},{"o":"V","c":["271.12","330.44","601.56"],"r":"Hand of the Queen","w":false}]}]},{"k":"reek","title":"Reek Bracket","sub":"Bottom three seeds, all-play bonus added both weeks","rounds":[{"label":"Week 16: three-way, highest total is safe","head":["Raw","Bonus","Total"],"rows":[{"o":"L","c":["317.40","+21","338.40"],"r":"Safe (Onion Knight)","w":true},{"o":"S","c":["246.36","+0","246.36"],"r":"Plays week 17","w":false},{"o":"D","c":["228.48","+15","243.48"],"r":"Plays week 17","w":false}]},{"label":"Week 17: last two, loser finishes last","head":["Raw","Bonus","Total"],"rows":[{"o":"S","c":["249.92","+0","249.92"],"r":"Vice Reek","w":true},{"o":"D","c":["222.92","+15","237.92"],"r":"REEEEEEEEK","w":false}]}]}],"fin":["J","V","L","S","D"]},"stand":[{"o":"V","wn":36,"pts":4286.64},{"o":"J","wn":36,"pts":4224.9},{"o":"L","wn":35,"pts":4167.02},{"o":"D","wn":29,"pts":4066.92},{"o":"S","wn":14,"pts":3818.7}]},{"year":2022,"ow":"VLSJD","rows":[[282.36,256.44,278.3,314.24,244.2],[280.74,295.38,254.9,330.42,316.48],[238.66,259.98,282.8,214.24,237.3],[335.44,337.4,210.64,302.96,209],[201.48,322.6,276.64,328.42,290.54],[197.94,239.56,264.36,243.84,273.16],[177.94,270.2,221.84,296.44,348.24],[327.8,225.98,279.24,273.5,404.9],[215.5,257.86,260.88,226.72,350.2],[267.96,315.76,248.94,271.78,232.58],[195.66,226.16,280.26,309.18,336.74],[276.88,337.38,230.38,259.84,259.42],[336.18,270.52,238.24,254.88,299.94],[217.5,273.22,263.8,266.22,269.8],[226.8,284.58,299.08,281.92,345.6]],"tp":[3778.84,4173.02,3890.3,4174.6,4418.1],"tw":[21,35,24,33,37],"teams":["New York New York","BACHELOR JAKE","Veed’s Filet-O-Fish","Lex's Surprise Foot Gash","Slam's Sexy Sequins"],"po":{"bowls":[{"k":"danshe","title":"Danshe Final","sub":"Top two seeds, two-week total","rounds":[{"label":"Weeks 16 + 17","head":["Wk 16","Wk 17","Total"],"rows":[{"o":"D","c":["304.44","253.98","558.42"],"r":"Danshe champion","w":true},{"o":"L","c":["264.62","252.88","517.50"],"r":"Hand of the Queen","w":false}]}]},{"k":"reek","title":"Reek Bracket","sub":"Bottom three seeds, all-play bonus added both weeks","rounds":[{"label":"Week 16: three-way, highest total is safe","head":["Raw","Bonus","Total"],"rows":[{"o":"V","c":["277.86","+0","277.86"],"r":"Safe (Onion Knight)","w":true},{"o":"J","c":["257.10","+12","269.10"],"r":"Plays week 17","w":false},{"o":"S","c":["211.66","+3","214.66"],"r":"Plays week 17","w":false}]},{"label":"Week 17: last two, loser finishes last","head":["Raw","Bonus","Total"],"rows":[{"o":"J","c":["273.04","+12","285.04"],"r":"Vice Reek","w":true},{"o":"S","c":["220.48","+3","223.48"],"r":"REEEEEEEEK","w":false}]}]}],"fin":["D","L","V","J","S"]},"stand":[{"o":"D","wn":37,"pts":4418.1},{"o":"L","wn":35,"pts":4173.02},{"o":"J","wn":33,"pts":4174.6},{"o":"S","wn":24,"pts":3890.3},{"o":"V","wn":21,"pts":3778.84}]},{"year":2021,"ow":"VLSJD","rows":[[285.68,278.76,251.76,297.3,248.78],[289.2,303,189.82,288.22,249.8],[272.82,278.3,210.24,282.54,250.48],[304.96,295.14,204.54,244.58,297.86],[280.22,278.34,293.54,372.74,261.7],[234.8,332.5,247.94,285.76,273.36],[246.4,225.38,287.4,217.36,340.62],[211.74,248.4,212.58,291.4,199.64],[210.36,211.28,292.08,220.16,196.54],[225.1,247.56,178.5,217.34,236.22],[284.36,200.12,272.76,282.88,205.68],[227.96,228.52,175.34,292.18,221.46],[221.08,283.44,285.54,248.54,255.74],[284.38,256.64,208.96,288,263.76],[214.36,252.82,221.94,203.34,217.28]],"tp":[3793.42,3920.2,3532.94,4032.34,3718.92],"tw":[30,37,23,38,22],"teams":["Reek's Beer Bag","Lex's Games","Slam's Gooners","Danny's Secret Stash","Jake's Gone Missing in Cabo"],"po":{"bowls":[{"k":"danshe","title":"Danshe Final","sub":"Top two seeds, two-week total","rounds":[{"label":"Weeks 16 + 17","head":["Wk 16","Wk 17","Total"],"rows":[{"o":"J","c":["315.34","280.92","596.26"],"r":"Danshe champion","w":true},{"o":"L","c":["282.58","241.12","523.70"],"r":"Hand of the Queen","w":false}]}]},{"k":"reek","title":"Reek Bracket","sub":"Bottom three seeds, all-play bonus added both weeks","rounds":[{"label":"Week 16: three-way, highest total is safe","head":["Raw","Bonus","Total"],"rows":[{"o":"D","c":["303.00","+0","303.00"],"r":"Safe (Onion Knight)","w":true},{"o":"S","c":["216.48","+1","217.48"],"r":"Plays week 17","w":false},{"o":"V","c":["167.12","+8","175.12"],"r":"Plays week 17","w":false}]},{"label":"Week 17: last two, loser finishes last","head":["Raw","Bonus","Total"],"rows":[{"o":"S","c":["305.88","+1","306.88"],"r":"Vice Reek","w":true},{"o":"V","c":["254.86","+8","262.86"],"r":"REEEEEEEEK","w":false}]}]}],"fin":["J","L","D","S","V"]},"stand":[{"o":"J","wn":38,"pts":4032.34},{"o":"L","wn":37,"pts":3920.2},{"o":"V","wn":30,"pts":3793.42},{"o":"S","wn":23,"pts":3532.94},{"o":"D","wn":22,"pts":3718.92}]},{"year":2020,"ow":"VLSJDI","rows":[[279.7,279.2,223.12,280.94,230.92,244.6],[216.14,348,215.28,288.82,266.16,307.62],[281.6,257.48,264.82,296.72,245.26,238],[312.32,267.52,246.56,196.26,226.4,329.02],[272.14,253.1,241.5,229.8,235.98,223.92],[242.24,289,166.28,194.38,243.48,252.12],[235.68,263.1,293.56,258.8,281.14,227.76],[251.6,204,238.9,249.66,211.32,184.3],[292.48,211.22,275.68,252.04,218.4,248.46],[198.52,257.5,184.88,263.92,188.28,205.44],[263.9,261.9,224.5,290,243.5,186.54],[253.12,232.48,273.26,205.04,314.46,244.26],[206.3,291.98,215.56,344.54,215.56,223.28],[248.54,238.68,274.7,230.84,333.68,229.92],[279.1,293.92,253.8,295,264.1,228.56]],"tp":[3833.38,3949.08,3592.4,3876.76,3718.64,3573.8],"tw":[46,44,31.5,45,33.5,25],"teams":["Fromo's Crazy Eyes","Veed’s Peleton","Masasa's Manic Mojo","Veed's Bris","Vader's Drunk Mohel","Lila's Poor Knees"],"po":{"bowls":[{"k":"danshe","title":"Danshe Bowl","sub":"1st v 2nd seed","rounds":[{"label":"Week 16","head":["Score"],"rows":[{"o":"J","c":["299.72"],"r":"Danshe champion","w":true},{"o":"V","c":["283.30"],"r":"Hand of the Queen","w":false}]}]},{"k":"onion","title":"Onion Bowl","sub":"3rd v 4th seed","rounds":[{"label":"Week 16","head":["Score"],"rows":[{"o":"L","c":["271.82"],"r":"Onion Knight Sr.","w":true},{"o":"D","c":["269.84"],"r":"Onion Knight Jr.","w":false}]}]},{"k":"reek","title":"Reek Bowl","sub":"5th v 6th seed","rounds":[{"label":"Week 16","head":["Score"],"rows":[{"o":"S","c":["251.44"],"r":"Vice Reek","w":true},{"o":"I","c":["208.28"],"r":"REEEEEEEEK","w":false}]}]}],"fin":["J","V","L","D","S","I"]},"stand":[{"o":"V","wn":46,"pts":3833.38},{"o":"J","wn":45,"pts":3876.76},{"o":"L","wn":44,"pts":3949.08},{"o":"D","wn":33.5,"pts":3718.64},{"o":"S","wn":31.5,"pts":3592.4},{"o":"I","wn":25,"pts":3573.8}]},{"year":2019,"ow":"VLSJDI","rows":[[366.12,239.14,222.06,262.8,278.68,254.46],[286.82,250.68,259.12,212.74,236.7,254.52],[260.06,236.42,205.8,277.72,327.14,287.24],[243.86,247.86,164.62,225.3,240.5,225.2],[221.48,334.86,222.44,275.28,393.12,198.3],[198.38,237.2,253.86,225.44,289.7,225.54],[242.18,235.04,195.96,204.72,262.3,195.56],[257.86,334.9,214.96,229.54,273.38,217.96],[235.62,269.4,231.74,233.96,300.46,215.92],[245.48,239.52,218.48,263.52,289.94,217.28],[263.78,174.12,212.08,265.68,231.74,216.54],[287.92,191.78,248.38,228.7,274.64,183.46],[255.6,260.38,185.44,199.16,296.08,205.38],[267.54,278.9,185.04,253.04,283.68,235.46],[311.54,259.1,260.12,222.94,261.58,222.24]],"tp":[3944.24,3789.3,3280.1,3580.54,4239.64,3355.06],"tw":[50,41,20,33,63,18],"teams":["Fromo's Crazy Eyes","A. Blau's Obsession","Joan Amath","Veed's Bris","Marianna's Neck Rash","Lila's Poor Knees"],"po":{"bowls":[{"k":"danshe","title":"Danshe Bowl","sub":"1st v 2nd seed","rounds":[{"label":"Week 16","head":["Score"],"rows":[{"o":"V","c":["281.82"],"r":"Danshe champion","w":true},{"o":"D","c":["259.02"],"r":"Hand of the Queen","w":false}]}]},{"k":"onion","title":"Onion Bowl","sub":"3rd v 4th seed","rounds":[{"label":"Week 16","head":["Score"],"rows":[{"o":"L","c":["229.28"],"r":"Onion Knight Sr.","w":true},{"o":"J","c":["225.14"],"r":"Onion Knight Jr.","w":false}]}]},{"k":"reek","title":"Reek Bowl","sub":"5th v 6th seed","rounds":[{"label":"Week 16","head":["Score"],"rows":[{"o":"S","c":["275.40"],"r":"Vice Reek","w":true},{"o":"I","c":["220.70"],"r":"REEEEEEEEK","w":false}]}]}],"fin":["V","D","L","J","S","I"]},"stand":[{"o":"D","wn":63,"pts":4239.64},{"o":"V","wn":50,"pts":3944.24},{"o":"L","wn":41,"pts":3789.3},{"o":"J","wn":33,"pts":3580.54},{"o":"S","wn":20,"pts":3280.1},{"o":"I","wn":18,"pts":3355.06}]},{"year":2018,"ow":"VLSJDI","rows":[[298.18,257.84,254.4,241.3,242.68,200.86],[266.66,298.48,255.18,214.98,250.82,298.5],[272,255.26,261.24,221,208.38,272.18],[255.38,316.76,219.4,325.3,282.52,251.02],[230.5,320.62,222.74,179.18,295.72,227.02],[261.14,310.56,250.26,269.46,239.12,239.14],[261.94,288.8,248.54,258.06,204.48,231.88],[298.26,290.88,232.72,274.24,252.28,254.04],[317.98,309.18,214.42,196.84,206.6,240.72],[292.46,277.88,274.02,243.6,277.1,256.78],[259.72,324.72,242.34,287.96,235.78,165.3],[349.4,298.92,201.02,236,266.84,157.1],[223.82,290,168.02,210.24,238.28,210.42],[300.72,255.1,174.86,204.26,223.16,197.9],[206.92,239.3,125.16,196.86,226,241.76]],"tp":[4095.08,4334.3,3344.32,3559.28,3649.76,3444.62],"tw":[57,63,20,27,29,29],"teams":["Mark's Boston Visit","DJ's Red or He's Out","Mark by Marksweat","Lex's Smelly Jacket","Lex's Apartment Hunt","Lila's Poor Knees"],"po":{"bowls":[{"k":"danshe","title":"Danshe Bowl","sub":"1st v 2nd seed","rounds":[{"label":"Week 16","head":["Score"],"rows":[{"o":"V","c":["307.74"],"r":"Danshe champion","w":true},{"o":"L","c":["254.82"],"r":"Hand of the Queen","w":false}]}]},{"k":"onion","title":"Onion Bowl","sub":"3rd v 4th seed","rounds":[{"label":"Week 16","head":["Score"],"rows":[{"o":"I","c":["261.02"],"r":"Onion Knight Sr.","w":true},{"o":"D","c":["249.88"],"r":"Onion Knight Jr.","w":false}]}]},{"k":"reek","title":"Reek Bowl","sub":"5th v 6th seed","rounds":[{"label":"Week 16","head":["Score"],"rows":[{"o":"S","c":["244.72"],"r":"Vice Reek","w":true},{"o":"J","c":["215.76"],"r":"REEEEEEEEK","w":false}]}]}],"fin":["V","L","I","D","S","J"]},"alt":{"bowls":[{"k":"danshe","title":"Danshe Bowl","sub":"1st v 2nd seed","rounds":[{"label":"Week 16","head":["Score"],"rows":[{"o":"V","c":["307.74"],"r":"Danshe champion","w":true},{"o":"L","c":["254.82"],"r":"Hand of the Queen","w":false}]}]},{"k":"onion","title":"Onion Bowl","sub":"3rd v 4th seed","rounds":[{"label":"Week 16","head":["Score"],"rows":[{"o":"D","c":["249.88"],"r":"Onion Knight Sr.","w":true},{"o":"J","c":["215.76"],"r":"Onion Knight Jr.","w":false}]}]},{"k":"reek","title":"Reek Bowl","sub":"5th v 6th seed","rounds":[{"label":"Week 16","head":["Score"],"rows":[{"o":"I","c":["261.02"],"r":"Vice Reek","w":true},{"o":"S","c":["244.72"],"r":"REEEEEEEEK","w":false}]}]}],"fin":["V","L","D","J","I","S"]},"diff":"SJDI","stand":[{"o":"L","wn":63,"pts":4334.3},{"o":"V","wn":57,"pts":4095.08},{"o":"D","wn":29,"pts":3649.76},{"o":"I","wn":29,"pts":3444.62},{"o":"J","wn":27,"pts":3559.28},{"o":"S","wn":20,"pts":3344.32}]},{"year":2017,"ow":"VLSJDI","rows":[[251.3,229.44,197.04,138.42,185.32,217.28],[242.86,244.78,246.22,186.64,175.4,211.6],[270.64,276.6,202.5,253.68,264.54,128.16],[265.98,277.28,156.7,194.08,228.16,195.38],[266.54,260.5,135.56,193.56,238.24,185.1],[201.8,232.36,251.68,239.46,224.42,186.2],[250.66,224.5,207.4,219,231.44,226.36],[276.66,201.72,192.04,250.78,185.94,211.88],[248.8,187.44,230.4,224.12,188.2,224.06],[191.6,227.24,232.14,194.06,261.06,225.32],[220.2,274.62,232.48,280.88,257,168.78],[245.8,248.16,266.74,236.7,287.24,204.28],[208.9,213.6,198.78,308.72,267.2,195.5],[246.84,256.74,212.6,287.58,151.1,208.98],[260.6,243.66,220.98,203.94,243.34,262.86]],"tp":[3649.18,3598.64,3183.26,3411.62,3388.6,3051.74],"tw":[49,49,32,35,36,24],"teams":["Rotem's Rug Munchers","Vid Lew's Nap Time","Mark's Backsweat","Sarah's Aliyah","Always Sunny in CT","Lila's Poor Knees"],"po":{"bowls":[{"k":"danshe","title":"Danshe Bowl","sub":"1st v 2nd seed","rounds":[{"label":"Week 16","head":["Score"],"rows":[{"o":"V","c":["245.06"],"r":"Danshe champion","w":true},{"o":"L","c":["216.06"],"r":"Hand of the Queen","w":false}]}]},{"k":"onion","title":"Onion Bowl","sub":"3rd v 4th seed","rounds":[{"label":"Week 16","head":["Score"],"rows":[{"o":"J","c":["207.26"],"r":"Onion Knight Sr.","w":true},{"o":"D","c":["194.86"],"r":"Onion Knight Jr.","w":false}]}]},{"k":"reek","title":"Reek Bowl","sub":"5th v 6th seed","rounds":[{"label":"Week 16","head":["Score"],"rows":[{"o":"S","c":["215.04"],"r":"Vice Reek","w":true},{"o":"I","c":["167.96"],"r":"REEEEEEEEK","w":false}]}]}],"fin":["V","L","J","D","S","I"]},"stand":[{"o":"V","wn":49,"pts":3649.18},{"o":"L","wn":49,"pts":3598.64},{"o":"D","wn":36,"pts":3388.6},{"o":"J","wn":35,"pts":3411.62},{"o":"S","wn":32,"pts":3183.26},{"o":"I","wn":24,"pts":3051.74}]},{"year":2016,"ow":"VLSJD","rows":[[309.88,234.34,269.36,228.2,266.52],[243.06,212.74,267.18,247.74,255.36],[252.68,233.64,302.82,287.72,300.2],[284.56,196.02,247.94,233.48,242.04],[263.24,232.12,245.2,268.16,277.92],[314.42,272.84,182.92,226.36,201.66],[313.68,175.18,353.94,207.16,210.92],[267.6,254.56,269.78,293.64,232.6],[226.78,240.7,252.66,274.06,220.84],[257.26,221.42,323.94,287.28,241.88],[285.08,284.72,248.66,223.58,217.12],[314.38,229.1,260.46,249.1,236.8],[282.72,225.76,196.3,295.1,213.8],[242.86,224.96,265.24,188.82,187.56],[211.38,307.52,167.62,228.42,172.18]],"tp":[4069.58,3545.62,3854.02,3738.82,3477.4],"tw":[40,18,38,33,21],"teams":["Mari's Snapchat Game","BC's Social Media","Mark's Backsweat","Sarah's Aliyah","Masasa's Boyfriends"],"po":{"bowls":[{"k":"danshe","title":"Danshe Bowl","sub":"1st v 2nd seed","rounds":[{"label":"Week 16","head":["Score"],"rows":[{"o":"S","c":["271.78"],"r":"Danshe champion","w":true},{"o":"V","c":["259.76"],"r":"Hand of the Queen","w":false}]}]},{"k":"onion","title":"Onion Bowl","sub":"3rd seed, no opponent","rounds":[{"label":"Week 16","head":["Score"],"rows":[{"o":"J","c":["327.94"],"r":"Onion Knight (bye)","w":true}]}]},{"k":"reek","title":"Reek Bowl","sub":"4th v 5th seed","rounds":[{"label":"Week 16","head":["Score"],"rows":[{"o":"D","c":["241.84"],"r":"Vice Reek","w":true},{"o":"L","c":["238.62"],"r":"REEEEEEEEK","w":false}]}]}],"fin":["S","V","J","D","L"]},"stand":[{"o":"V","wn":40,"pts":4069.58},{"o":"S","wn":38,"pts":3854.02},{"o":"J","wn":33,"pts":3738.82},{"o":"D","wn":21,"pts":3477.4},{"o":"L","wn":18,"pts":3545.62}]}],"records":{"weekly":[{"id":"all_time_high","title":"All Time High","type":"owner_scores","rows":[{"player":"Veed","score":366.12,"year":2019,"week":1},{"player":"Lex","score":381.68,"year":2026,"week":10},{"player":"Slam","score":375.32,"year":2023,"week":5},{"player":"Jake","score":407.6,"year":2024,"week":14},{"player":"DJ","score":404.9,"year":2022,"week":8},{"player":"Dr. Juice","score":329.02,"year":2020,"week":4}]},{"id":"all_time_high_juice","title":"All Time High (Dr. Juice Seasons)","type":"owner_scores","rows":[{"player":"Veed","score":366.12,"year":2019,"week":1},{"player":"Lex","score":348,"year":2020,"week":2},{"player":"Slam","score":293.56,"year":2020,"week":7},{"player":"Jake","score":344.54,"year":2020,"week":13},{"player":"DJ","score":393.12,"year":2019,"week":5},{"player":"Dr. Juice","score":329.02,"year":2020,"week":4}]},{"id":"all_time_low","title":"All Time Low","type":"owner_scores","rows":[{"player":"Veed","score":177.94,"year":2022,"week":7},{"player":"Lex","score":174.12,"year":2019,"week":11},{"player":"Slam","score":125.16,"year":2018,"week":15},{"player":"Jake","score":138.42,"year":2017,"week":1},{"player":"DJ","score":151.1,"year":2017,"week":14},{"player":"Dr. Juice","score":128.16,"year":2017,"week":3}]},{"id":"all_time_low_non_juice","title":"All Time Low (Non-Juice Seasons)","type":"owner_scores","rows":[{"player":"Veed","score":177.94,"year":2022,"week":7},{"player":"Lex","score":175.18,"year":2016,"week":7},{"player":"Slam","score":157.62,"year":2024,"week":10},{"player":"Jake","score":183.22,"year":2023,"week":9},{"player":"DJ","score":172.18,"year":2016,"week":15}]},{"id":"highest_weekly","title":"Highest Weekly Scores","type":"ranked_scores","rows":[{"rank":1,"player":"Jake","score":407.6,"year":2024,"week":14},{"rank":2,"player":"Jake","score":407.5,"year":2024,"week":15},{"rank":3,"player":"DJ","score":404.9,"year":2022,"week":8},{"rank":4,"player":"DJ","score":393.12,"year":2019,"week":5},{"rank":5,"player":"Jake","score":384.68,"year":2026,"week":12},{"rank":6,"player":"Lex","score":381.68,"year":2026,"week":10},{"rank":7,"player":"Slam","score":375.32,"year":2023,"week":5},{"rank":8,"player":"Slam","score":374.22,"year":2024,"week":4},{"rank":9,"player":"Jake","score":372.74,"year":2021,"week":5},{"rank":10,"player":"Veed","score":366.12,"year":2019,"week":1}]},{"id":"lowest_weekly","title":"Lowest Weekly Scores","type":"ranked_scores","rows":[{"rank":1,"player":"Slam","score":125.16,"year":2018,"week":15},{"rank":2,"player":"Dr. Juice","score":128.16,"year":2017,"week":3},{"rank":3,"player":"Slam","score":135.56,"year":2017,"week":5},{"rank":4,"player":"Jake","score":138.42,"year":2017,"week":1},{"rank":5,"player":"DJ","score":151.1,"year":2017,"week":14},{"rank":6,"player":"Slam","score":156.7,"year":2017,"week":4},{"rank":7,"player":"Dr. Juice","score":157.1,"year":2018,"week":12},{"rank":8,"player":"Slam","score":157.62,"year":2024,"week":10},{"rank":9,"player":"Slam","score":164.62,"year":2019,"week":4},{"rank":10,"player":"Dr. Juice","score":165.3,"year":2018,"week":11}]},{"id":"lowest_weekly_non_juice","title":"Lowest Weekly Scores (Non-Juice Seasons)","type":"ranked_scores","rows":[{"rank":1,"player":"Slam","score":157.62,"year":2024,"week":10},{"rank":2,"player":"Slam","score":167.62,"year":2016,"week":15},{"rank":3,"player":"DJ","score":172.18,"year":2016,"week":15},{"rank":4,"player":"Slam","score":173.16,"year":2025,"week":11},{"rank":5,"player":"Lex","score":175.18,"year":2016,"week":7},{"rank":6,"player":"Slam","score":175.34,"year":2021,"week":12},{"rank":7,"player":"Veed","score":177.94,"year":2022,"week":7},{"rank":8,"player":"Slam","score":178.5,"year":2021,"week":10},{"rank":9,"player":"Slam","score":178.56,"year":2024,"week":15},{"rank":10,"player":"Slam","score":182.92,"year":2016,"week":6}]},{"id":"largest_wins_last","title":"Largest Wins","subtitle":"1st vs. Last Place","type":"gap","rows":[{"rank":1,"firstPlayer":"Jake","firstScore":407.5,"secondPlayer":"Slam","secondScore":178.56,"secondLabel":"Last Place","year":2024,"week":15,"diff":228.94},{"rank":2,"firstPlayer":"DJ","firstScore":393.12,"secondPlayer":"Dr. Juice","secondScore":198.3,"secondLabel":"Last Place","year":2019,"week":5,"diff":194.82},{"rank":3,"firstPlayer":"Veed","firstScore":349.4,"secondPlayer":"Dr. Juice","secondScore":157.1,"secondLabel":"Last Place","year":2018,"week":12,"diff":192.3},{"rank":4,"firstPlayer":"DJ","firstScore":404.9,"secondPlayer":"Lex","secondScore":225.98,"secondLabel":"Last Place","year":2022,"week":8,"diff":178.92},{"rank":5,"firstPlayer":"Slam","firstScore":353.94,"secondPlayer":"Lex","secondScore":175.18,"secondLabel":"Last Place","year":2016,"week":7,"diff":178.76}]},{"id":"smallest_gaps_last","title":"Smallest Gaps","subtitle":"1st vs. Last Place","type":"gap","rows":[{"rank":1,"firstPlayer":"DJ","firstScore":277.42,"secondPlayer":"Jake","secondScore":250.04,"secondLabel":"Last Place","year":2026,"week":13,"diff":27.38},{"rank":2,"firstPlayer":"Lex","firstScore":286.14,"secondPlayer":"DJ","secondScore":256.5,"secondLabel":"Last Place","year":2024,"week":6,"diff":29.64},{"rank":3,"firstPlayer":"Slam","firstScore":294.76,"secondPlayer":"Jake","secondScore":262.4,"secondLabel":"Last Place","year":2025,"week":10,"diff":32.36},{"rank":4,"firstPlayer":"DJ","firstScore":292.32,"secondPlayer":"Lex","secondScore":257.3,"secondLabel":"Last Place","year":2026,"week":7,"diff":35.02},{"rank":5,"firstPlayer":"Jake","firstScore":286.02,"secondPlayer":"Veed","secondScore":249.3,"secondLabel":"Last Place","year":2026,"week":3,"diff":36.72}]},{"id":"largest_wins_second","title":"Largest Wins","subtitle":"1st vs. 2nd Place","type":"gap","rows":[{"rank":1,"firstPlayer":"Jake","firstScore":384.68,"secondPlayer":"Veed","secondScore":283.48,"secondLabel":"2nd Place","year":2026,"week":12,"diff":101.2},{"rank":2,"firstPlayer":"Jake","firstScore":407.6,"secondPlayer":"DJ","secondScore":310.12,"secondLabel":"2nd Place","year":2024,"week":14,"diff":97.48},{"rank":3,"firstPlayer":"DJ","firstScore":350.2,"secondPlayer":"Slam","secondScore":260.88,"secondLabel":"2nd Place","year":2022,"week":9,"diff":89.32},{"rank":4,"firstPlayer":"Veed","firstScore":366.12,"secondPlayer":"DJ","secondScore":278.68,"secondLabel":"2nd Place","year":2019,"week":1,"diff":87.44},{"rank":5,"firstPlayer":"Slam","firstScore":375.32,"secondPlayer":"Veed","secondScore":288.04,"secondLabel":"2nd Place","year":2023,"week":5,"diff":87.28}]},{"id":"smallest_gaps_second","title":"Smallest Gaps","subtitle":"1st vs. 2nd Place","type":"gap","rows":[{"rank":1,"firstPlayer":"Dr. Juice","firstScore":298.5,"secondPlayer":"Lex","secondScore":298.48,"secondLabel":"2nd Place","year":2018,"week":2,"diff":0.02},{"rank":2,"firstPlayer":"Dr. Juice","firstScore":272.18,"secondPlayer":"Veed","secondScore":272,"secondLabel":"2nd Place","year":2018,"week":3,"diff":0.18},{"rank":3,"firstPlayer":"Veed","firstScore":285.08,"secondPlayer":"Lex","secondScore":284.72,"secondLabel":"2nd Place","year":2016,"week":11,"diff":0.36},{"rank":4,"firstPlayer":"DJ","firstScore":323.68,"secondPlayer":"Lex","secondScore":323.3,"secondLabel":"2nd Place","year":2025,"week":4,"diff":0.38},{"rank":5,"firstPlayer":"DJ","firstScore":277.42,"secondPlayer":"Veed","secondScore":276.44,"secondLabel":"2nd Place","year":2026,"week":13,"diff":0.98}]}],"all_time":[{"id":"all_time_points","title":"All Time Points","format":"points","values":{"Veed":43993.68,"Lex":43682.12,"Slam":40594.34,"Jake":43846.24,"DJ":43038.56,"Dr. Juice":13425.22}},{"id":"juice_years_points","title":"Dr. Juice Years Points","format":"points","values":{"Veed":15521.88,"Lex":15671.32,"Slam":13400.08,"Jake":14428.2,"DJ":14996.64,"Dr. Juice":13425.22}},{"id":"non_juice_points","title":"Non-Juice Years Total Points","format":"points","values":{"Veed":28471.8,"Lex":28010.8,"Slam":27194.26,"Jake":29418.04,"DJ":28041.92}},{"id":"all_time_ap_wins","title":"All Time All-Play Wins","format":"wins","values":{"Veed":426,"Lex":398,"Slam":280.5,"Jake":389,"DJ":360.5,"Dr. Juice":96}},{"id":"juice_years_ap_wins","title":"Dr. Juice Years All-Play Wins","format":"wins","values":{"Veed":202,"Lex":197,"Slam":103.5,"Jake":140,"DJ":161.5,"Dr. Juice":96}},{"id":"non_juice_ap_wins","title":"Non-Juice Years All-Play Wins","format":"wins","values":{"Veed":224,"Lex":201,"Slam":177,"Jake":249,"DJ":199}}]},"n18":"DJ’s original 2018 scoring, later changed by stat corrections, credited DJ with wins over Dr. Juice in Weeks 6 and 7. With corrected scores, DJ and Dr. Juice finish level at 29 all-play wins (DJ ahead on points), so Dr. Juice moves up to the Onion Bowl and Jake drops into the Reek Bowl against Slam. The league played the bowls as originally seeded (Onion: DJ v Jake, Reek: Dr. Juice v Slam), so Slam finished last as played. With the exact players started, the corrected bracket has Jake finishing last."};
+
+const NM={V:'Veed',L:'Lex',S:'Slam',J:'Jake',D:'DJ',I:'Dr. Juice'};
+const fl=(n,k)=>(n>5?['Danshe champion','Hand of the Queen','Onion Knight Sr.','Onion Knight Jr.','Vice Reek','REEEEEEEEK']:['Danshe champion','Hand of the Queen','Onion Knight','Vice Reek','REEEEEEEEK'])[k];
+const st={tab:'seasons',year:2026,owner:'V',view:'both',m18:'corrected',q:''};
+const fp=v=>v==null||Number.isNaN(v)?'\u2014':Number(v).toFixed(2);
+const apw=r=>r.map(x=>r.filter(z=>z<x).length+(r.filter(z=>z==x).length-1)/2);
+const tn=(s,o)=>s.teams[s.ow.indexOf(o)];
+const who=(s,o)=>'<strong>'+NM[o]+'</strong> <span class="muted">\u00b7 '+tn(s,o)+'</span>';
+const app=document.getElementById('app');
+document.querySelectorAll('#mainNav .nav-btn').forEach(b=>b.addEventListener('click',()=>{st.tab=b.dataset.tab;document.querySelectorAll('#mainNav .nav-btn').forEach(x=>x.classList.toggle('active',x===b));render()}));
+const tg=(cur,opts,fn)=>'<div class="toggle-group">'+opts.map(([v,t])=>'<button class="'+(cur===v?'active':'')+'" onclick="'+fn+"('"+v+"')"+'">'+t+'</button>').join('')+'</div>';
+function bowl(s,b){return '<div class="bowl bowl-'+b.k+'"><div class="bowl-head"><span class="chip">'+b.title+'</span><span class="muted">'+b.sub+'</span></div>'+b.rounds.map(r=>'<div class="muted rl">'+r.label+'</div><div class="table-wrap"><table><thead><tr><th>Team</th>'+r.head.map(h=>'<th class="num">'+h+'</th>').join('')+'<th>Result</th></tr></thead><tbody>'+r.rows.map(x=>'<tr class="'+(x.w?'won':'')+'"><td>'+who(s,x.o)+'</td>'+x.c.map(c=>'<td class="num">'+c+'</td>').join('')+'<td>'+x.r+'</td></tr>').join('')+'</tbody></table></div>').join('')+'</div>'}
+function renderSeasons(){
+ const s=DATA.seasons.find(x=>x.year===st.year),n=s.ow.length,pk=s.year===2018&&st.m18==='played'?s.alt:s.po,fin=pk?pk.fin:[];
+ const yb=DATA.seasons.map(y=>'<button class="pill-btn '+(y.year===s.year?'active':'')+'" onclick="selectYear('+y.year+')">'+y.year+'</button>').join('');
+ const sr=s.stand.map((x,i)=>{const k=fin.indexOf(x.o);return '<tr><td>'+(i+1)+'</td><td>'+who(s,x.o)+'</td><td class="num win-cell">'+x.wn+'</td><td class="num">'+fp(x.pts)+'</td><td>'+(k>=0?'<span class="gold-text">'+fl(n,k)+'</span>':'\u2014')+'</td></tr>'}).join('');
+ const wr=s.rows.map((r,w)=>{const a=apw(r);return '<tr><td><strong>Wk '+(w+1)+'</strong></td>'+r.map((p,i)=>st.view==='points'?'<td class="num">'+fp(p)+'</td>':st.view==='ap'?'<td class="num win-cell">'+a[i]+'</td>':'<td class="num">'+fp(p)+' <span class="muted">('+a[i]+')</span></td>').join('')+'</tr>'}).join('');
+ const tot='<tr class="tot"><td><strong>Total</strong></td>'+s.tp.map((p,i)=>st.view==='points'?'<td class="num"><strong>'+fp(p)+'</strong></td>':st.view==='ap'?'<td class="num win-cell">'+s.tw[i]+'</td>':'<td class="num"><strong>'+fp(p)+'</strong> <span class="muted">('+s.tw[i]+')</span></td>').join('')+'</tr>';
+ let po;
+ if(!pk)po='<div class="callout pending"><strong>Playoffs not played yet.</strong> Danshe final: '+s.pend.danshe.join(' v ')+'. Reek bracket bonuses: '+s.pend.bonus.map(b=>b[0]+' +'+b[1]).join(', ')+'. Matchups and scores will be added after weeks 16 and 17.</div>';
+ else po=(s.year===2018?'<div class="callout note2018"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;"><strong>2018 asterisk*</strong>'+tg(st.m18,[['corrected','Corrected standings'],['played','As played*']],'set2018Mode')+'</div>'+DATA.n18+'</div><div style="height:14px"></div>':'')+pk.bowls.map(b=>bowl(s,b)).join('');
+ return '<div class="year-bar">'+yb+'</div><div class="card"><div class="card-header"><h2>'+s.year+' Regular Season Standings &amp; Team Names</h2><span class="muted">'+(n===6?'6-Team Season (Includes Dr. Juice)':'5-Team Season')+'</span></div><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Owner &amp; Team Name</th><th class="num">AP Wins</th><th class="num">Total Pts</th><th>Playoff Finish'+(s.year===2018&&st.m18==='played'?'*':'')+'</th></tr></thead><tbody>'+sr+'</tbody></table></div></div>'
+ +'<div class="card"><div class="card-header"><h2>'+s.year+' Regular Season \u2014 Week by Week</h2>'+tg(st.view,[['both','Pts (AP)'],['points','Points Only'],['ap','AP Wins Only']],'setViewMode')+'</div><div class="table-wrap"><table><thead><tr><th>Week</th>'+[...s.ow].map(o=>'<th class="num">'+NM[o]+'</th>').join('')+'</tr></thead><tbody>'+wr+tot+'</tbody></table></div></div>'
+ +'<div class="card"><div class="card-header"><h2>'+s.year+' Playoffs</h2><span class="muted">'+(s.year<2017?'Five-team bowls':s.year<2021?'Six-team bowls':'Danshe final + Reek bracket')+'</span></div>'+po+'</div>'}
+function renderOwners(){
+ const o=st.owner,ob=Object.keys(NM).map(k=>'<button class="pill-btn '+(k===o?'active':'')+'" onclick="selectOwner(\''+k+'\')">'+NM[k]+'</button>').join('');
+ const at=id=>DATA.records.all_time.find(r=>r.id===id).values[NM[o]];let ti=0,rk=0,fi=0;
+ const rows=DATA.seasons.slice().reverse().map(s=>{const i=s.ow.indexOf(o);if(i<0)return '';const k=s.po?s.po.fin.indexOf(o):-1,n=s.ow.length;if(k===0)ti++;if(k>=0&&k<2)fi++;if(k===n-1)rk++;
+  return '<tr><td><strong>'+s.year+'</strong></td><td>'+s.teams[i]+'</td><td>'+(s.stand.findIndex(x=>x.o===o)+1)+'</td><td class="num win-cell">'+s.tw[i]+'</td><td class="num">'+fp(s.tp[i])+'</td><td>'+(k>=0?'<span class="gold-text">'+fl(n,k)+'</span>'+(s.diff&&s.diff.includes(o)?'*':''):'\u2014')+'</td></tr>'}).join('');
+ const kp=(l,v)=>'<div class="kpi"><div class="label">'+l+'</div><div class="val">'+v+'</div></div>';
+ return '<div class="owner-bar">'+ob+'</div><div class="card"><div class="card-header"><h2>'+NM[o]+' \u2014 Career Overview</h2><span class="muted">Team names and finishes by season</span></div><div class="kpi-row">'+kp('All-Time Points',fp(at('all_time_points')))+kp('All-Time AP Wins',at('all_time_ap_wins'))+kp('Danshe Titles',ti)+kp('Danshe Finals',fi)+kp('REEEEEEEEK Finishes',rk)+kp('Dr. Juice Years Pts',at('juice_years_points')!=null?fp(at('juice_years_points')):'\u2014')+kp('Non-Juice Years Pts',at('non_juice_points')!=null?fp(at('non_juice_points')):'\u2014')+'</div><div class="table-wrap"><table><thead><tr><th>Year</th><th>Team Name</th><th>Reg. Rank</th><th class="num">AP Wins</th><th class="num">Total Pts</th><th>Playoff Finish</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="muted note">* 2018 differs as played. See the 2018 season page. 2026 playoffs are not played yet.</p></div>'}
+function renderRecords(){
+ const q=st.q.trim().toLowerCase(),T=(h,b)=>'<table><thead><tr>'+h.map(x=>'<th'+(/Score|Pts|Gap/.test(x)?' class="num"':'')+'>'+x+'</th>').join('')+'</tr></thead><tbody>'+b+'</tbody></table>';
+ const at=DATA.records.all_time.filter(r=>!q||r.title.toLowerCase().includes(q)||Object.keys(r.values).some(k=>k.toLowerCase().includes(q))).map(r=>'<div class="card"><div class="card-header"><h3>'+r.title+'</h3><span class="muted">All-Time Owner</span></div><div class="table-wrap">'+T(['Owner',r.format==='points'?'Points':'Wins'],Object.entries(r.values).map(([o,v])=>'<tr><td><strong>'+o+'</strong></td><td class="num '+(r.format==='wins'?'win-cell':'')+'">'+(r.format==='points'?fp(v):v)+'</td></tr>').join(''))+'</div></div>').join('');
+ const wk=DATA.records.weekly.filter(r=>!q||(r.title+' '+(r.subtitle||'')+' '+JSON.stringify(r.rows)).toLowerCase().includes(q)).map(r=>{let t;
+  if(r.type==='owner_scores')t=T(['Player','Score','Year','Week'],r.rows.map(x=>'<tr><td><strong>'+x.player+'</strong></td><td class="num">'+fp(x.score)+'</td><td>'+x.year+'</td><td>Wk '+x.week+'</td></tr>').join(''));
+  else if(r.type==='ranked_scores')t=T(['#','Player','Score','Year','Week'],r.rows.map(x=>'<tr><td>'+x.rank+'</td><td><strong>'+x.player+'</strong></td><td class="num">'+fp(x.score)+'</td><td>'+x.year+'</td><td>Wk '+x.week+'</td></tr>').join(''));
+  else t=T(['#','1st','Pts',r.rows[0].secondLabel,'Pts','Yr/Wk','Gap'],r.rows.map(x=>'<tr><td>'+x.rank+'</td><td><strong>'+x.firstPlayer+'</strong></td><td class="num">'+fp(x.firstScore)+'</td><td>'+x.secondPlayer+'</td><td class="num">'+fp(x.secondScore)+'</td><td>'+x.year+' W'+x.week+'</td><td class="num gold-text">'+fp(x.diff)+'</td></tr>').join(''));
+  return '<div class="card"><div class="card-header"><h3>'+r.title+'</h3><span class="muted">'+(r.subtitle||'Weekly Record')+'</span></div><div class="table-wrap">'+t+'</div></div>'}).join('');
+ return '<div class="card-header" style="margin-bottom:16px;"><div><h2 style="margin:0;">Record Book (17 Records)</h2><div class="muted">11 weekly records and 6 all-time owner records</div></div><input class="search-input" type="text" placeholder="Filter records or owner..." value="'+st.q.replace(/"/g,'&quot;')+'" oninput="setRecordFilter(this.value)" aria-label="Filter records"></div><h3 style="margin:0 0 12px;color:#7dd3fc;">All-Time Records by Owner (6)</h3><div class="grid-3">'+at+'</div><h3 style="margin:24px 0 12px;color:#6ee7b7;">Weekly Records (11)</h3><div class="grid-2">'+wk+'</div><p class="muted note">Slam and DJ show half-wins because the 2020 Week 13 tie counted 1.5 each.</p>'}
+function render(){app.innerHTML=st.tab==='seasons'?renderSeasons():st.tab==='owners'?renderOwners():renderRecords()}
+window.selectYear=y=>{st.year=y;render()};window.selectOwner=o=>{st.owner=o;render()};window.setViewMode=m=>{st.view=m;render()};window.set2018Mode=m=>{st.m18=m;render()};
+window.setRecordFilter=v=>{st.q=v;render();const i=document.querySelector('.search-input');i.focus();i.setSelectionRange(v.length,v.length)};
+render();
+</script>
+</body>
+</html>
